@@ -11,10 +11,10 @@ import time
 
 import extraire_clients
 import extraire_commandes
+import extraire_lignes_commande
 import extraire_logs
 import extraire_paiements
 import extraire_produits
-import extraire_lignes_commande
 from commun import get_logger
 
 log = get_logger("ingestion")
