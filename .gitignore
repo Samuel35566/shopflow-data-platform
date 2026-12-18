@@ -36,3 +36,12 @@ dbt_shopflow/logs/
 .DS_Store
 Thumbs.db
 dbt_shopflow/.user.yml
+
+# --- Airflow : seul airflow/dags/ va dans Git ---
+.venv-airflow/
+airflow/airflow.cfg
+airflow/airflow.db*
+airflow/logs/
+airflow/simple_auth_manager_passwords.json*
+airflow/webserver_config.py
+airflow/*.pid

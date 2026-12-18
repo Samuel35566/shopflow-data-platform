@@ -103,3 +103,22 @@ dbt-build: ## Construit ET teste tous les modèles dbt, dans le bon ordre
 
 dbt-docs: ## Génère et affiche la documentation dbt sur http://localhost:8080
 	cd dbt_shopflow && ../$(BIN)/dbt docs generate --profiles-dir . && ../$(BIN)/dbt docs serve --profiles-dir . --port 8080 --no-browser
+
+# --- Phase 4 : orchestration avec Airflow ---
+# Airflow vit dans son PROPRE environnement (.venv-airflow) : ses dépendances figées
+# (ex. pyarrow 25) casseraient Spark/dbt si on les mélangeait avec .venv.
+# AIRFLOW_HOME = dossier où Airflow range sa config, sa base et ses logs, et où il cherche les DAG.
+AIRFLOW_VERSION := 3.4.0
+AIRFLOW_PY      := 3.14
+AIRFLOW_VENV    := .venv-airflow
+AIRFLOW_CONSTRAINTS := https://raw.githubusercontent.com/apache/airflow/constraints-$(AIRFLOW_VERSION)/constraints-$(AIRFLOW_PY).txt
+export AIRFLOW_HOME := $(CURDIR)/airflow
+
+airflow-install: ## Installe Airflow dans .venv-airflow (versions figées par le fichier de contraintes)
+	$(PYTHON) -m venv $(AIRFLOW_VENV)
+	mkdir -p $(HOME)/tmp-pip
+	TMPDIR=$(HOME)/tmp-pip $(AIRFLOW_VENV)/bin/pip install --no-cache-dir \
+		"apache-airflow==$(AIRFLOW_VERSION)" --constraint $(AIRFLOW_CONSTRAINTS)
+
+airflow-version: ## Affiche la version d'Airflow installée
+	$(AIRFLOW_VENV)/bin/airflow version
