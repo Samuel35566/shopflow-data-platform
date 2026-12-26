@@ -4,6 +4,7 @@ from pathlib import Path
 import pendulum
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import dag
+from alertes import prevenir_echec
 
 PROJET = Path.home() / "shopflow-data-platform"
 
@@ -27,7 +28,11 @@ def commande(cible: str) -> str:
     catchup=False,
     max_active_runs=1,
     max_active_tasks=2,
-    default_args={"retries": 2, "retry_delay": timedelta(minutes=1)},
+    default_args={
+        "retries": 2,
+        "retry_delay": timedelta(minutes=1),
+        "on_failure_callback": prevenir_echec,
+    },
     tags=["shopflow"],
 )
 def shopflow_quotidien():
