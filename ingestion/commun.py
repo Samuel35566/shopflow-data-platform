@@ -6,6 +6,7 @@ Chaque script d'extraction n'a plus qu'à s'occuper de ce qui lui est propre :
 la lecture de sa source.
 """
 
+import fcntl
 import json
 import logging
 import os
@@ -57,9 +58,11 @@ def lire_etat(cle: str, defaut=None):
 def ecrire_etat(cle: str, valeur) -> None:
     """Enregistre la valeur de cette clé, sans toucher aux clés des autres sources."""
     FICHIER_ETAT.parent.mkdir(parents=True, exist_ok=True)
-    etat = json.loads(FICHIER_ETAT.read_text()) if FICHIER_ETAT.exists() else {}
-    etat[cle] = valeur
-    ecrire_texte_atomique(FICHIER_ETAT, json.dumps(etat, indent=2, ensure_ascii=False))
+    with FICHIER_ETAT.with_suffix(".lock").open("w") as verrou:
+        fcntl.flock(verrou, fcntl.LOCK_EX)  # une seule tâche écrit à la fois
+        etat = json.loads(FICHIER_ETAT.read_text()) if FICHIER_ETAT.exists() else {}
+        etat[cle] = valeur
+        ecrire_texte_atomique(FICHIER_ETAT, json.dumps(etat, indent=2, ensure_ascii=False))
 
 
 # --- Les lots et les colonnes techniques -------------------------------------
